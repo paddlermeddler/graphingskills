@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graph Skills - Module 3</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+        .module-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .question-box { margin-bottom: 20px; font-size: 1.1em; line-height: 1.4; }
+        .data-table { border-collapse: collapse; margin-top: 15px; margin-bottom: 15px; width: 100%; max-width: 400px; background-color: #fff;}
+        .data-table th, .data-table td { border: 1px solid #ccc; padding: 8px 12px; text-align: center; }
+        .data-table th { background-color: #e9ecef; }
+        .data-table td { color: #555; font-family: monospace; }
+
+        .input-group {
+            background-color: #eef2f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .input-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .input-label {
+            font-weight: bold;
+            width: 180px;
+        }
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 10px;
+            font-size: 1em;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        
+        button {
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #0056b3;
+            color: white;
+            transition: background 0.2s;
+            margin-right: 10px;
+        }
+        button:hover { background-color: #004494; }
+        button:disabled { cursor: not-allowed; opacity: 0.6; }
+        #next-btn { background-color: #28a745; display: none; }
+        #next-btn:hover { background-color: #218838; }
+        
+        .feedback { margin-bottom: 20px; font-size: 1em; line-height: 1.5; padding-top: 15px;}
+        .fb-axis { margin-bottom: 10px; padding: 10px; border-left: 4px solid #ccc; background: #fafafa;}
+        .pts-badge { font-weight: bold; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; margin-right: 10px;}
+        .pts-5 { background-color: #d4edda; color: #155724; }
+        .pts-mid { background-color: #fff3cd; color: #856404; }
+        .pts-low { background-color: #f8d7da; color: #721c24; }
+
+        /* Dashboard Styles */
+        .dashboard { margin-top: 40px; border-top: 2px solid #eee; padding-top: 20px; }
+        .stats { display: flex; gap: 30px; margin-bottom: 20px; font-size: 1.1em; }
+        .stat-box { background: #f8f9fa; padding: 15px; border-radius: 6px; border: 1px solid #dee2e6; text-align: center; flex: 1;}
+        .stat-num { font-size: 1.4em; font-weight: bold; color: #0056b3; display: block; margin-top: 5px;}
+
+        /* Footer Styles */
+        .footer { text-align: center; margin-top: 30px; border-top: 1px solid #eee; padding-top: 15px; font-size: 0.9em; }
+        .footer a { color: #6c757d; text-decoration: none; }
+        .footer a:hover { color: #333; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="module-container">
+    <h2>Module 3: Axis Labeling</h2>
+    <p>Provide the perfect axis labels for the given data. Extract the <strong>quantity</strong> and the <strong>unit</strong> from the provided data tables, and add any necessary <strong>precision</strong> (e.g., "Speed <em>of car on impact</em>").</p>
+    
+    <div class="question-box" id="question-text">Loading question...</div>
+    
+    <div class="input-group">
+        <div class="input-row">
+            <div class="input-label">Horizontal (X-Axis):</div>
+            <input type="text" id="input-x" placeholder="e.g., Time (s)">
+        </div>
+        <div class="input-row">
+            <div class="input-label">Vertical (Y-Axis):</div>
+            <input type="text" id="input-y" placeholder="e.g., Speed of car (m/s)">
+        </div>
+    </div>
+    
+    <button id="submit-btn" onclick="submitAnswer()">Grade Labels</button>
+    <button id="next-btn" onclick="nextQuestion()">Next Question</button>
+
+    <div class="feedback" id="feedback-text"></div>
+
+    <div class="dashboard">
+        <h3>Scoring Dashboard</h3>
+        <p style="font-size: 0.9em; color: #666;">Each axis is worth 5 points (2 for Quantity, 2 for Unit, 1 for Precision). Max 10 pts per question.</p>
+        <div class="stats">
+            <div class="stat-box">Total Score<span class="stat-num" id="stat-total">0 / 0</span></div>
+            <div class="stat-box">Quantity Accuracy<span class="stat-num" id="stat-qty">0%</span></div>
+            <div class="stat-box">Unit Accuracy<span class="stat-num" id="stat-unit">0%</span></div>
+            <div class="stat-box">Precision Accuracy<span class="stat-num" id="stat-prec">0%</span></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <a href="feedback.html" target="_blank">🐛 Report an Issue / Leave Feedback</a>
+    </div>
+</div>
+
+<script>
+    function makeTable(col1, col2, unit1, unit2, val1, val2) {
+        return `<table class='data-table'>
+                    <tr><th>${col1} (${unit1})</th><th>${col2} (${unit2})</th></tr>
+                    <tr><td>${val1[0]}</td><td>${val2[0]}</td></tr>
+                    <tr><td>${val1[1]}</td><td>${val2[1]}</td></tr>
+                    <tr><td>...</td><td>...</td></tr>
+                </table>`;
+    }
+
+    const questionBank = [
+        {
+            id: 1,
+            scenario: "A crash test facility hurtles a car at a wall at 40 km/h. To see how quickly the crumple zone works, they record the speed of the car every millisecond during the impact." + 
+                      makeTable("Time", "Speed", "s", "m/s", [0.01, 0.02], [11.1, 8.5]),
+            x: { quantity: ["time", "duration"], unit: ["s", "sec", "seconds"], precision: ["none"], example: "Time (s)" },
+            y: { quantity: ["speed", "velocity"], unit: ["m/s", "ms-1", "meters per second"], precision: ["impact", "crash", "car", "collision"], example: "Speed of car (m/s)" }
+        },
+        {
+            id: 2,
+            scenario: "A student heats a chemical reaction mixture and records its temperature every minute to see when it peaks." + 
+                      makeTable("Time", "Temperature", "min", "°C", [1, 2], [22.5, 35.0]),
+            x: { quantity: ["time"], unit: ["min", "minutes", "m"], precision: ["none"], example: "Time (min)" },
+            y: { quantity: ["temperature", "temp"], unit: ["°c", "deg c", "degrees c", "celsius", "c"], precision: ["reaction", "mixture", "chemical"], example: "Temperature of reaction mixture (°C)" }
+        },
+        {
+            id: 3,
+            scenario: "A physics student hangs different weights from a metal spring and measures how much it stretches (its extension)." + 
+                      makeTable("Weight Applied", "Extension", "N", "cm", [2.0, 4.0], [1.5, 3.1]),
+            x: { quantity: ["weight", "force", "mass", "load"], unit: ["n", "newtons"], precision: ["applied", "added", "hung"], example: "Weight applied (N)" },
+            y: { quantity: ["extension", "stretch", "length"], unit: ["cm", "centimeters"], precision: ["spring", "metal"], example: "Extension of spring (cm)" }
+        },
+        {
+            id: 4,
+            scenario: "An agricultural scientist looks up the annual rainfall for various farming regions and measures the yield of the wheat crops grown there." + 
+                      makeTable("Annual Rainfall", "Wheat Yield", "mm", "tons/ha", [450, 600], [2.1, 3.8]),
+            x: { quantity: ["rainfall", "rain", "precipitation"], unit: ["mm", "millimeters"], precision: ["annual", "yearly", "region"], example: "Annual rainfall (mm)" },
+            y: { quantity: ["yield", "crop", "harvest", "amount"], unit: ["tons/ha", "t/ha", "tons per hectare"], precision: ["wheat"], example: "Yield of wheat (tons/ha)" }
+        },
+        {
+            id: 5,
+            scenario: "A coach tracks an athlete's resting heart rate at the end of each week during a 12-week training program." + 
+                      makeTable("Training Time", "Resting Heart Rate", "weeks", "bpm", [1, 2], [68, 65]),
+            x: { quantity: ["time", "duration", "program"], unit: ["weeks", "wks", "w", "week"], precision: ["training"], example: "Training time (weeks)" },
+            y: { quantity: ["heart rate", "pulse", "hr"], unit: ["bpm", "beats per minute"], precision: ["resting", "athlete"], example: "Resting heart rate (bpm)" }
+        },
+        {
+            id: 6,
+            scenario: "A student slowly turns up the current flowing through a resistor in a circuit and measures the resulting voltage across it." + 
+                      makeTable("Current", "Voltage", "A", "V", [0.5, 1.0], [2.5, 5.0]),
+            x: { quantity: ["current", "amperage"], unit: ["a", "amps", "amperes"], precision: ["none"], example: "Current (A)" },
+            y: { quantity: ["voltage", "potential difference", "pd"], unit: ["v", "volts"], precision: ["resistor", "across", "circuit"], example: "Voltage across resistor (V)" }
+        },
+        {
+            id: 7,
+            scenario: "A user streams a movie on full brightness and checks the battery life remaining on their laptop every hour." + 
+                      makeTable("Time Streaming", "Battery Life", "hours", "%", [1, 2], [78, 52]),
+            x: { quantity: ["time", "duration"], unit: ["h", "hr", "hours", "hour"], precision: ["streaming", "movie"], example: "Time streaming (hours)" },
+            y: { quantity: ["battery", "charge", "life", "power"], unit: ["%", "percent", "percentage"], precision: ["remaining", "laptop"], example: "Battery life remaining (%)" }
+        },
+        {
+            id: 8,
+            scenario: "An astronomer lists the average distance of planets from the sun alongside their orbital period (the time it takes to go around the sun once)." + 
+                      makeTable("Distance from Sun", "Orbital Period", "km", "days", ["1.50 × 10^8", "2.28 × 10^8"], [365, 687]),
+            x: { quantity: ["distance"], unit: ["km", "kilometers"], precision: ["sun", "average", "planet"], example: "Average distance from sun (km)" },
+            y: { quantity: ["period", "orbit", "time"], unit: ["days", "d", "day"], precision: ["orbital", "planet"], example: "Orbital period (days)" }
+        },
+        {
+            id: 9,
+            scenario: "A student places a lamp at different distances from a water plant and counts the number of oxygen bubbles released by the plant per minute." + 
+                      makeTable("Distance from Lamp", "Bubbles Released", "cm", "per min", [10, 20], [45, 22]),
+            x: { quantity: ["distance"], unit: ["cm", "centimeters"], precision: ["light", "source", "lamp"], example: "Distance from lamp (cm)" },
+            y: { quantity: ["bubbles", "rate"], unit: ["per min", "/min", "per minute", "bpm", "none"], precision: ["released", "plant", "water plant", "oxygen"], example: "Number of bubbles released (per min)" }
+        },
+        {
+            id: 10,
+            scenario: "A student leaves a hot cup of tea on a desk and measures its temperature as it cools down every 2 minutes." + 
+                      makeTable("Time", "Temperature", "min", "°C", [2, 4], [75.0, 68.5]),
+            x: { quantity: ["time"], unit: ["min", "minutes", "m"], precision: ["none"], example: "Time (min)" },
+            y: { quantity: ["temperature", "temp"], unit: ["°c", "deg c", "celsius", "c"], precision: ["tea", "cup", "cooling"], example: "Temperature of tea (°C)" }
+        },
+	{
+            id: 11,
+            scenario: "A student measures the stopping distance of a bicycle when traveling at various speeds." + 
+                      makeTable("Speed", "Stopping Distance", "m/s", "m", [5, 10], [2.5, 8.0]),
+            x: { quantity: ["speed", "velocity"], unit: ["m/s", "km/h", "mph"], precision: ["bicycle", "bike"], example: "Speed of bicycle (m/s)" },
+            y: { quantity: ["distance"], unit: ["m", "meters", "cm", "ft"], precision: ["stopping", "braking"], example: "Stopping distance (m)" }
+        },
+        {
+            id: 12,
+            scenario: "A chemist investigates how much sugar can dissolve in 100g of water at different temperatures." + 
+                      makeTable("Temperature", "Mass of Sugar", "°C", "g", [20, 40], [200, 238]),
+            x: { quantity: ["temperature", "temp"], unit: ["°c", "deg c", "celsius", "c"], precision: ["water"], example: "Temperature of water (°C)" },
+            y: { quantity: ["mass", "amount", "solubility"], unit: ["g", "grams"], precision: ["sugar", "dissolved"], example: "Mass of dissolved sugar (g)" }
+        },
+        {
+            id: 13,
+            scenario: "An altimeter and barometer are used to record the atmospheric pressure at different altitudes on a mountain climb." + 
+                      makeTable("Altitude", "Atmospheric Pressure", "m", "kPa", [0, 1000], [101.3, 89.8]),
+            x: { quantity: ["altitude", "height", "elevation"], unit: ["m", "meters", "km", "ft"], precision: ["none"], example: "Altitude (m)" },
+            y: { quantity: ["pressure"], unit: ["atm", "pa", "kpa", "pascal", "mb", "millibars"], precision: ["atmospheric", "air"], example: "Atmospheric pressure (kPa)" }
+        },
+        {
+            id: 14,
+            scenario: "A biologist tracks the population size of a bacteria colony every hour." + 
+                      makeTable("Time", "Population", "hours", "cells", [1, 2], [100, 400]),
+            x: { quantity: ["time"], unit: ["h", "hr", "hours"], precision: ["none"], example: "Time (hours)" },
+            y: { quantity: ["population", "number", "size", "amount"], unit: ["none", "cells", "bacteria"], precision: ["bacteria", "colony"], example: "Population of bacteria" }
+        },
+        {
+            id: 15,
+            scenario: "A student measures the frictional force required to pull wooden blocks of varying masses across a desk." + 
+                      makeTable("Mass of Block", "Frictional Force", "kg", "N", [1.0, 2.0], [3.5, 7.0]),
+            x: { quantity: ["mass", "weight"], unit: ["kg", "kilograms", "g", "grams"], precision: ["block", "wooden"], example: "Mass of block (kg)" },
+            y: { quantity: ["force", "friction"], unit: ["n", "newtons"], precision: ["frictional", "pulling"], example: "Frictional force (N)" }
+        },
+        {
+            id: 16,
+            scenario: "An engineer tests the efficiency of a solar panel at different light intensities." + 
+                      makeTable("Light Intensity", "Efficiency", "lux", "%", [1000, 5000], [12, 18]),
+            x: { quantity: ["intensity", "brightness"], unit: ["lux", "w/m2", "none"], precision: ["light", "sunlight"], example: "Light intensity (lux)" },
+            y: { quantity: ["efficiency", "output", "power"], unit: ["%", "percent", "w", "watts"], precision: ["panel", "solar"], example: "Efficiency of panel (%)" }
+        },
+        {
+            id: 17,
+            scenario: "A radar gun and sensor are used to graph the kinetic energy of a thrown baseball at various velocities." + 
+                      makeTable("Velocity", "Kinetic Energy", "m/s", "J", [10, 20], [7.2, 28.8]),
+            x: { quantity: ["velocity", "speed"], unit: ["m/s", "mph", "km/h"], precision: ["baseball", "ball"], example: "Velocity of baseball (m/s)" },
+            y: { quantity: ["energy", "ke"], unit: ["j", "joules"], precision: ["kinetic"], example: "Kinetic energy (J)" }
+        },
+        {
+            id: 18,
+            scenario: "A geologist wades into a river and measures the depth of the water at various distances from the riverbank." + 
+                      makeTable("Distance from Bank", "Depth", "m", "m", [1.0, 2.0], [0.4, 0.9]),
+            x: { quantity: ["distance"], unit: ["m", "meters", "cm"], precision: ["bank", "riverbank", "edge"], example: "Distance from bank (m)" },
+            y: { quantity: ["depth"], unit: ["m", "meters", "cm"], precision: ["river", "water"], example: "Depth of river (m)" }
+        },
+        {
+            id: 19,
+            scenario: "A Geiger counter is used to track the activity level of a radioactive isotope over a period of 50 days." + 
+                      makeTable("Time", "Activity", "days", "Bq", [10, 20], [800, 400]),
+            x: { quantity: ["time"], unit: ["days", "d"], precision: ["none"], example: "Time (days)" },
+            y: { quantity: ["activity", "radiation", "decay"], unit: ["bq", "becquerels", "cpm", "counts per minute"], precision: ["isotope", "sample", "radioactive"], example: "Activity of isotope (Bq)" }
+        },
+        {
+            id: 20,
+            scenario: "An oceanographer measures the volume of a sealed balloon as it is submerged to different depths in the ocean." + 
+                      makeTable("Depth", "Volume", "m", "L", [5, 10], [4.5, 3.0]),
+            x: { quantity: ["depth"], unit: ["m", "meters"], precision: ["ocean", "water", "submerged"], example: "Depth in ocean (m)" },
+            y: { quantity: ["volume", "size"], unit: ["l", "liters", "cm3", "ml"], precision: ["balloon"], example: "Volume of balloon (L)" }
+        },
+        {
+            id: 21,
+            scenario: "A sports scientist records a weightlifter's maximum lift weight over a 6-month period to track progress." + 
+                      makeTable("Time", "Max Lift Weight", "months", "kg", [1, 2], [80, 85]),
+            x: { quantity: ["time"], unit: ["months", "mo"], precision: ["none"], example: "Time (months)" },
+            y: { quantity: ["weight", "mass", "load"], unit: ["kg", "kilograms", "lbs", "pounds"], precision: ["max", "maximum", "lift", "weightlifter"], example: "Maximum lift weight (kg)" }
+        },
+        {
+            id: 22,
+            scenario: "A lab technician tests how much a copper wire stretches when different tensile forces are applied to it." + 
+                      makeTable("Applied Force", "Extension", "N", "mm", [10, 20], [1.2, 2.5]),
+            x: { quantity: ["force", "tension", "load", "weight"], unit: ["n", "newtons"], precision: ["applied", "tensile"], example: "Applied force (N)" },
+            y: { quantity: ["extension", "stretch", "length"], unit: ["mm", "cm", "m", "millimeters"], precision: ["wire", "copper"], example: "Extension of wire (mm)" }
+        },
+        {
+            id: 23,
+            scenario: "A decibel meter is used to graph the sound level (volume) of a siren at increasing distances from the source." + 
+                      makeTable("Distance", "Sound Volume", "m", "dB", [5, 10], [90, 84]),
+            x: { quantity: ["distance"], unit: ["m", "meters", "km"], precision: ["source", "siren"], example: "Distance from siren (m)" },
+            y: { quantity: ["volume", "sound", "loudness", "intensity"], unit: ["db", "decibels"], precision: ["none"], example: "Sound volume (dB)" }
+        },
+        {
+            id: 24,
+            scenario: "An ecologist plots the number of oak trees found in different sized areas of a forest." + 
+                      makeTable("Forest Area", "Number of Trees", "hectares", "trees", [1, 2], [15, 32]),
+            x: { quantity: ["area", "size"], unit: ["m2", "km2", "hectares", "ha", "square meters"], precision: ["forest", "land"], example: "Area of forest (hectares)" },
+            y: { quantity: ["number", "amount", "population"], unit: ["none", "trees"], precision: ["oak", "trees"], example: "Number of oak trees" }
+        },
+        {
+            id: 25,
+            scenario: "A student measures the temperature of a cooling cup of tea every 2 minutes." + 
+                      makeTable("Time", "Temperature", "min", "°C", [2, 4], [80.5, 71.0]),
+            x: { quantity: ["time"], unit: ["min", "minutes", "m"], precision: ["none"], example: "Time (min)" },
+            y: { quantity: ["temperature", "temp"], unit: ["°c", "deg c", "celsius", "c"], precision: ["tea", "cup"], example: "Temperature of tea (°C)" }
+        },
+        {
+            id: 26,
+            scenario: "A mechanic checks the fuel efficiency of a car when driven at different constant speeds on a test track." + 
+                      makeTable("Speed", "Fuel Efficiency", "mph", "mpg", [40, 50], [45, 42]),
+            x: { quantity: ["speed", "velocity"], unit: ["mph", "km/h", "m/s"], precision: ["car", "driving", "constant"], example: "Constant driving speed (mph)" },
+            y: { quantity: ["efficiency", "economy", "consumption"], unit: ["mpg", "km/l", "l/100km"], precision: ["fuel", "car"], example: "Fuel efficiency (mpg)" }
+        },
+        {
+            id: 27,
+            scenario: "A physics class investigates the relationship between the length of a pendulum and the time it takes to complete one full swing." + 
+                      makeTable("Length", "Time for One Swing", "m", "s", [0.5, 1.0], [1.4, 2.0]),
+            x: { quantity: ["length"], unit: ["m", "cm", "meters", "centimeters"], precision: ["pendulum", "string"], example: "Length of pendulum (m)" },
+            y: { quantity: ["time", "period", "duration"], unit: ["s", "sec", "seconds"], precision: ["swing", "oscillation"], example: "Time for one swing (s)" }
+        },
+        {
+            id: 28,
+            scenario: "A doctor records a patient's blood pressure at different times of the day." + 
+                      makeTable("Time of Day", "Blood Pressure", "hours", "mmHg", [8, 12], [120, 125]),
+            x: { quantity: ["time"], unit: ["hours", "h"], precision: ["day"], example: "Time of day (hours)" },
+            y: { quantity: ["pressure", "bp"], unit: ["mmhg"], precision: ["blood", "patient"], example: "Blood pressure (mmHg)" }
+        },
+        {
+            id: 29,
+            scenario: "A bank manager plots the amount of money in a savings account over a period of 10 years, earning compound interest." + 
+                      makeTable("Time", "Account Balance", "years", "$", [1, 2], [1050, 1102]),
+            x: { quantity: ["time"], unit: ["years", "yrs", "y"], precision: ["none"], example: "Time (years)" },
+            y: { quantity: ["money", "balance", "amount"], unit: ["$", "£", "€", "dollars", "pounds"], precision: ["savings", "account"], example: "Account balance ($)" }
+        },
+        {
+            id: 30,
+            scenario: "A biology student measures the heart rate of a daphnia (water flea) at different water temperatures." + 
+                      makeTable("Water Temperature", "Heart Rate", "°C", "bpm", [10, 15], [120, 180]),
+            x: { quantity: ["temperature", "temp"], unit: ["°c", "deg c", "celsius"], precision: ["water"], example: "Temperature of water (°C)" },
+            y: { quantity: ["heart rate", "hr"], unit: ["bpm", "beats per minute"], precision: ["daphnia", "flea"], example: "Heart rate of daphnia (bpm)" }
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    
+    let stats = {
+        totalPts: 0,
+        earnedPts: 0,
+        qtyTotal: 0,
+        qtyEarned: 0,
+        unitTotal: 0,
+        unitEarned: 0,
+        precTotal: 0,
+        precEarned: 0
+    };
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+    shuffleArray(questionBank);
+
+    function loadQuestion() {
+        const q = questionBank[currentQuestionIndex];
+        document.getElementById('question-text').innerHTML = q.scenario;
+        
+        document.getElementById('input-x').value = "";
+        document.getElementById('input-y').value = "";
+        
+        document.getElementById('feedback-text').innerHTML = "";
+        document.getElementById('next-btn').style.display = "none";
+        document.getElementById('submit-btn').disabled = false;
+        document.getElementById('input-x').disabled = false;
+        document.getElementById('input-y').disabled = false;
+    }
+
+    function escapeRegExp(string) {
+      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); 
+    }
+
+    function checkMatch(input, validArray) {
+        if (validArray.includes("none")) return true; 
+        
+        for (let val of validArray) {
+            let escapedVal = escapeRegExp(val);
+            let regex = new RegExp('(^|\\s|\\(|\\)|\\[|\\]|-)' + escapedVal + '(\\s|\\(|\\)|\\[|\\]|-|$)', 'i');
+            if (regex.test(input)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function gradeAxis(input, requirements) {
+        let pts = 0;
+        let errors = [];
+        
+        let gotQty = checkMatch(input, requirements.quantity);
+        if (gotQty) pts += 2;
+        else errors.push("Missing core quantity.");
+        
+        let gotUnit = checkMatch(input, requirements.unit);
+        if (gotUnit) pts += 2;
+        else if (!requirements.unit.includes("none")) errors.push("Missing or incorrect unit.");
+
+        let gotPrec = checkMatch(input, requirements.precision);
+        if (gotPrec) pts += 1;
+        else errors.push("Lacks precision (be more specific about what is being measured).");
+
+        stats.qtyTotal += 1;   if (gotQty) stats.qtyEarned += 1;
+        stats.unitTotal += 1;  if (gotUnit) stats.unitEarned += 1;
+        stats.precTotal += 1;  if (gotPrec) stats.precEarned += 1;
+
+        return { points: pts, errors: errors, example: requirements.example };
+    }
+
+    function getBadgeClass(pts) {
+        if (pts === 5) return "pts-5";
+        if (pts >= 3) return "pts-mid";
+        return "pts-low";
+    }
+
+    function submitAnswer() {
+        const q = questionBank[currentQuestionIndex];
+        const userX = document.getElementById('input-x').value.trim();
+        const userY = document.getElementById('input-y').value.trim();
+        
+        if (userX === "" || userY === "") {
+            alert("Please type a label for both axes.");
+            return;
+        }
+
+        document.getElementById('submit-btn').disabled = true;
+        document.getElementById('input-x').disabled = true;
+        document.getElementById('input-y').disabled = true;
+
+        const resX = gradeAxis(userX, q.x);
+        const resY = gradeAxis(userY, q.y);
+        
+        const totalRoundPts = resX.points + resY.points;
+        stats.totalPts += 10;
+        stats.earnedPts += totalRoundPts;
+
+        // --- SAVE TO WRAPPER DASHBOARD ---
+        // We consider an 8/10 or higher on this module to be a "pass"
+        let isPass = (totalRoundPts >= 8); 
+        const moduleId = "3"; 
+        let modData = JSON.parse(localStorage.getItem(`gs_mod_${moduleId}`)) || { correct: 0, total: 0, details: {} };
+        modData.total += 1;
+        if (isPass) modData.correct += 1;
+        modData.details = stats; 
+        localStorage.setItem(`gs_mod_${moduleId}`, JSON.stringify(modData));
+        // ---------------------------------
+
+        let fbHTML = ``;
+        fbHTML += `<div class="fb-axis">
+            <span class="pts-badge ${getBadgeClass(resX.points)}">${resX.points}/5 Pts</span>
+            <strong>X-Axis:</strong> ${resX.errors.length === 0 ? '<span style="color:green;">Perfect!</span>' : '<span style="color:#d9534f;">' + resX.errors.join(" ") + '</span>'}
+            <div style="font-size: 0.9em; color: #555; margin-top: 5px;"><em>Ideal example: ${resX.example}</em></div>
+        </div>`;
+
+        fbHTML += `<div class="fb-axis">
+            <span class="pts-badge ${getBadgeClass(resY.points)}">${resY.points}/5 Pts</span>
+            <strong>Y-Axis:</strong> ${resY.errors.length === 0 ? '<span style="color:green;">Perfect!</span>' : '<span style="color:#d9534f;">' + resY.errors.join(" ") + '</span>'}
+            <div style="font-size: 0.9em; color: #555; margin-top: 5px;"><em>Ideal example: ${resY.example}</em></div>
+        </div>`;
+
+        document.getElementById('feedback-text').innerHTML = fbHTML;
+
+        updateDashboard();
+        document.getElementById('next-btn').style.display = "inline-block";
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex = (currentQuestionIndex + 1) % questionBank.length;
+        loadQuestion();
+    }
+
+    function calcPct(earned, total) {
+        if (total === 0) return 0;
+        return Math.round((earned / total) * 100);
+    }
+
+    function updateDashboard() {
+        document.getElementById('stat-total').innerText = `${stats.earnedPts} / ${stats.totalPts}`;
+        document.getElementById('stat-qty').innerText = `${calcPct(stats.qtyEarned, stats.qtyTotal)}%`;
+        document.getElementById('stat-unit').innerText = `${calcPct(stats.unitEarned, stats.unitTotal)}%`;
+        document.getElementById('stat-prec').innerText = `${calcPct(stats.precEarned, stats.precTotal)}%`;
+    }
+
+    updateDashboard(); 
+    loadQuestion();
+</script>
+
+</body>
+</html>
