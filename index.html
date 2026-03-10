@@ -7,7 +7,7 @@
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; display: flex; height: 100vh; background-color: #f4f7f6; color: #333; overflow: hidden; }
         
         /* Sidebar Styles */
-        .sidebar { width: 300px; background-color: #2c3e50; color: white; display: flex; flex-direction: column; box-shadow: 2px 0 5px rgba(0,0,0,0.1); z-index: 10; }
+        .sidebar { width: 320px; background-color: #2c3e50; color: white; display: flex; flex-direction: column; box-shadow: 2px 0 5px rgba(0,0,0,0.1); z-index: 10; }
         .sidebar-header { padding: 20px; background-color: #1a252f; text-align: center; border-bottom: 1px solid #34495e; }
         .sidebar-header h2 { margin: 0; font-size: 1.4em; letter-spacing: 1px; color: #ecf0f1;}
         .sidebar-header p { margin: 5px 0 0 0; font-size: 0.85em; color: #bdc3c7; }
@@ -16,7 +16,7 @@
         .nav-item { padding: 12px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid transparent; transition: 0.2s; font-size: 0.95em; color: #ecf0f1;}
         .nav-item:hover { background-color: #34495e; }
         .nav-item.active { background-color: #34495e; border-left-color: #3498db; font-weight: bold; color: #fff;}
-        .nav-item .mod-num { font-size: 0.8em; color: #bdc3c7; background: #1a252f; padding: 3px 6px; border-radius: 4px; }
+        .nav-item .mod-num { font-size: 0.8em; color: #bdc3c7; background: #1a252f; padding: 3px 6px; border-radius: 4px; flex-shrink: 0; margin-left: 10px;}
         
         .dash-btn { background-color: #3498db; color: white; padding: 18px; text-align: center; font-weight: bold; cursor: pointer; transition: 0.2s; border-top: 1px solid #2980b9; font-size: 1.1em;}
         .dash-btn:hover { background-color: #2980b9; }
@@ -94,17 +94,17 @@
     </div>
 
 <script>
-    // The Curriculum Structure with Domains for Grouped Analytics
+    // The Updated Curriculum Structure with Accurate Titles
     const curriculum = [
-        { id: "1", file: "module1.html", title: "Scale & Axes", domain: "Graph Construction" },
-        { id: "2", file: "module2.html", title: "Plotting Points", domain: "Graph Construction" },
-        { id: "3", file: "module3.html", title: "Dependent & Independent", domain: "Graph Construction" },
-        { id: "4a", file: "module4a.html", title: "Selecting Axes from Tables", domain: "Data Representation" }, // Rename as needed
-        { id: "4b", file: "module4b.html", title: "Plotting from Tables", domain: "Data Representation" }, // Rename as needed
-        { id: "5", file: "module5.html", title: "Identifying Trends", domain: "Modeling" },
-        { id: "6", file: "module6.html", title: "Lines of Best Fit & Outliers", domain: "Modeling" },
-        { id: "7", file: "module7.html", title: "Interpolation & Extrapolation", domain: "Mathematical Analysis" },
-        { id: "8", file: "module8.html", title: "Calculating Gradients", domain: "Mathematical Analysis" }
+        { id: "1", file: "module1.html", title: "Choosing the Graph Type", domain: "Graph Design & Layout" },
+        { id: "2", file: "module2.html", title: "Independent vs. Dependent Axes", domain: "Graph Design & Layout" },
+        { id: "3", file: "module3.html", title: "Perfect Axis Labels", domain: "Graph Design & Layout" },
+        { id: "4a", file: "module4a.html", title: "Scaling Axes (Quick)", domain: "Scaling & Plotting" },
+        { id: "4b", file: "module4b.html", title: "Scaling Axes (Full)", domain: "Scaling & Plotting" },
+        { id: "5", file: "module5.html", title: "Precision Plotting", domain: "Scaling & Plotting" },
+        { id: "6", file: "module6.html", title: "Trends & Outliers (Line of Best Fit)", domain: "Modeling & Analysis" },
+        { id: "7", file: "module7.html", title: "Interpolation & Extrapolation", domain: "Modeling & Analysis" },
+        { id: "8", file: "module8.html", title: "Calculating Gradients", domain: "Modeling & Analysis" }
     ];
 
     const navList = document.getElementById('nav-list');
